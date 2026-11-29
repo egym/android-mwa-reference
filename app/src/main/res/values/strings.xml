@@ -7,6 +7,14 @@
     <string name="bma_login_missing_fields">Enter the email and the password.</string>
     <string name="bma_login_failed_status">Login failed (HTTP %1$d).</string>
     <string name="bma_login_failed">Login failed. Check the connection and bma-login.properties.</string>
+    <string name="rmwa_profile_label">Profile for Workouts and Bioage</string>
+    <string name="rmwa_sample_context">Sample context</string>
+    <string name="rmwa_invalid_entry">%1$s (invalid)</string>
+    <string name="rmwa_sample_status">Workouts and Bioage open with the sample context.</string>
+    <string name="rmwa_sample_status_no_profiles">Workouts and Bioage open with the sample context. No RMWA profile found (README, section 7).</string>
+    <string name="rmwa_valid_status">Workouts and Bioage open as a member of %1$s on the channel %2$s. The token expires at %3$s.</string>
+    <string name="rmwa_expired_status">The token of %1$s expired at %2$s. Run scripts/rmwa-profile.sh --refresh, then build and run the app again.</string>
+    <string name="rmwa_invalid_status">%1$s cannot be used: %2$s.</string>
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>

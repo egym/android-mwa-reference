@@ -68,6 +68,9 @@ dependencies {
 
     // Portals, Live Updates, Capacitor and the MWA plugins come from the EGYM MWA SDK.
     implementation project(':egym-mwa-sdk')
+
+    testImplementation libs.junit
+    testImplementation libs.org.json
 }
 
 
