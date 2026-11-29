@@ -8,16 +8,19 @@ import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 /**
- * The RMWA mode (README, section 7): local profiles that open Workouts and Bioage as a partner member on ext-1.
- * scripts/rmwa-profile.sh writes them into app/src/debug/assets/rmwa-profiles, which git ignores and only a debug
- * build carries, so a release build never holds a token.
+ * The RMWA mode (README, section 7): local profiles that open Workouts and Bioage as a partner member on ext-1 or
+ * production. scripts/rmwa-profile.sh writes them into app/src/debug/assets/rmwa-profiles, which git ignores and only
+ * a debug build carries, so a release build never holds a token.
  */
 object RmwaProfiles {
     private const val ASSET_DIR = "rmwa-profiles"
     private const val SUFFIX = ".rmwa-profile.json"
 
     /** The mwa-api host of each supported environment, without /mwa/api: the MWA adds it. */
-    private val mwaApiUrls = mapOf("ext-1" to "https://mwa-api.ext-1.test.co.egym.coffee")
+    private val mwaApiUrls = mapOf(
+        "ext-1" to "https://mwa-api.ext-1.test.co.egym.coffee",
+        "production" to "https://mwa-api.int.api.egym.com",
+    )
     private val profileFields = setOf("version", "profileId", "environment", "channel", "context")
     private val contextFields = setOf("clientId", "gymLocation", "email", "memberId")
 
@@ -61,6 +64,7 @@ object RmwaProfiles {
         val memberId = context.requireString("memberId", "context.memberId")
         return RmwaProfile(
             profileId = json.requireString("profileId", "profileId"),
+            environment = environment,
             channel = json.requireString("channel", "channel"),
             clientId = context.requireString("clientId", "context.clientId"),
             gymLocation = context.requireString("gymLocation", "context.gymLocation"),
@@ -117,6 +121,8 @@ sealed class RmwaProfileFile(val fileName: String) {
 /** Not a data class, so its toString never prints the token. */
 class RmwaProfile(
     val profileId: String,
+    /** ext-1 or production. */
+    val environment: String,
     val channel: String,
     val clientId: String,
     private val gymLocation: String,

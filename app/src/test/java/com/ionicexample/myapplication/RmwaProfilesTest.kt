@@ -55,6 +55,19 @@ class RmwaProfilesTest {
     }
 
     @Test
+    fun opensAProductionProfileOnTheProductionHost() {
+        val json = profileJson {
+            put("environment", "production")
+            put("channel", "partnerproduction")
+        }
+
+        val profile = (RmwaProfiles.parse("prod.rmwa-profile.json", json) as RmwaProfileFile.Valid).profile
+        assertEquals("production", profile.environment)
+        assertEquals("partnerproduction", profile.channel)
+        assertEquals("https://mwa-api.int.api.egym.com", profile.initialContext("/bioage/home")["url"])
+    }
+
+    @Test
     fun expiresAtTheExpClaim() {
         val profile = (RmwaProfiles.parse("p.rmwa-profile.json", profileJson()) as RmwaProfileFile.Valid).profile
 
@@ -68,7 +81,8 @@ class RmwaProfilesTest {
             "not json" to "it is not a JSON object",
             profileJson { put("version", 2) } to "version must be 1",
             profileJson { put("version", "1") } to "version must be 1",
-            profileJson { put("environment", "ext-2") } to "environment must be ext-1",
+            profileJson { put("environment", "ext-2") } to "environment must be ext-1 or production",
+            profileJson { put("environment", "prod") } to "environment must be ext-1 or production",
             profileJson { remove("channel") } to "it has no channel",
             profileJson { put("channel", " ") } to "channel must be a non-blank string",
             profileJson { put("extra", "x") } to "it has the unknown field extra",

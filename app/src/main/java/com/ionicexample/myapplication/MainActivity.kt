@@ -93,7 +93,18 @@ class MainActivity : AppCompatActivity() {
                 if (profile.isExpired()) {
                     expiredMessage(profile)
                 } else {
-                    getString(R.string.rmwa_valid_status, profile.clientId, profile.channel, expiryTime(profile))
+                    val status = getString(
+                        R.string.rmwa_valid_status,
+                        profile.clientId,
+                        profile.environment,
+                        profile.channel,
+                        expiryTime(profile),
+                    )
+                    if (profile.environment == "production") {
+                        getString(R.string.rmwa_production_warning) + "\n" + status
+                    } else {
+                        status
+                    }
                 }
             }
         }

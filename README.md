@@ -69,7 +69,7 @@ Try the plugin without a login: open Workouts, connect Chrome DevTools to its We
 Or tap "Open Reference MWA". It opens the web reference MWA (`9d727e58`, channel `develop`) with the sample context. Its page "Test MWA Navigation" opens NFC through the plugin with one tap (egym/mwa-reference#45; until that is deployed to `develop`, the page is not there).
 
 ### 7. RMWA mode: open Workouts and Bioage as a partner member (optional, for EGYM testing)
-By default Workouts and Bioage open with the sample context. In the RMWA mode they open as a member of a partner brand that signs its members in with a `memberId` token, on the test environment ext-1. The member's data comes from a local profile file. Git ignores it.
+By default Workouts and Bioage open with the sample context. In the RMWA mode they open as a member of a partner brand that signs its members in with a `memberId` token, on the test environment ext-1 or on production. The member's data comes from a local profile file. Git ignores it.
 
 1. Get the ext-1 signing key once. In egym/mwa-api, run `./scripts/setup-member-id-test-key.sh`. It saves the key as `~/.egym/member-id-jwt/egym-member-id-ext-1.key`. Leave it there: never copy the key into this repo.
 2. Write a profile:
@@ -79,13 +79,13 @@ By default Workouts and Bioage open with the sample context. In the RMWA mode th
    ```
    The script signs a short-lived token for the member and writes `app/src/debug/assets/rmwa-profiles/ext-1-rmwabrand.rmwa-profile.json`. Without `--channel`, the MWAs load the channel `reference`.
 3. Build and run a debug build. Only debug builds read this folder, so a release build never carries a token.
-4. On the start screen, pick the profile under "Profile for Workouts and Bioage". The line below shows the brand, the channel and when the token expires. Then tap Workouts or Bioage.
+4. On the start screen, pick the profile under "Profile for Workouts and Bioage". The line below shows the brand, the environment, the channel and when the token expires. Then tap Workouts or Bioage.
 
-With a profile picked, Workouts and Bioage open on the profile's channel with `clientId`, `gymLocation`, `email` and `memberId` (the token) from the file, plus `url` `https://mwa-api.ext-1.test.co.egym.coffee`, `language` `en-US` and `measurementSystem` `METRIC`. NFC and the Reference MWA keep their usual context. "Sample context" works as before, the BMA login (section 5) included.
+With a profile picked, Workouts and Bioage open on the profile's channel with `clientId`, `gymLocation`, `email` and `memberId` (the token) from the file, plus `url` (the mwa-api host of the profile's environment: `https://mwa-api.ext-1.test.co.egym.coffee` for ext-1, `https://mwa-api.int.api.egym.com` for production), `language` `en-US` and `measurementSystem` `METRIC`. NFC and the Reference MWA keep their usual context. "Sample context" works as before, the BMA login (section 5) included.
 
-Tokens expire after 1 hour. `--ttl 30m` or `--ttl 8h` sets another time, at most `24h`. The app does not open an MWA with an expired token: run `scripts/rmwa-profile.sh --refresh`, which signs a new token for every profile file, then build and run again. The app also refuses a file that does not follow the format, for example one with an unknown field or another environment than `ext-1`, and shows why. It never opens the MWA as someone else instead.
+Tokens expire after 1 hour. `--ttl 30m` or `--ttl 8h` sets another time, at most `24h`. The app does not open an MWA with an expired token: run `scripts/rmwa-profile.sh --refresh`, which signs a new token for every profile file with the key of its environment, then build and run again. The app also refuses a file that does not follow the format, for example one with an unknown field or an environment other than `ext-1` or `production`, and shows why. It never opens the MWA as someone else instead.
 
-Never commit a profile file, a token, a member ID, a member's email or the key. Git ignores `*.rmwa-profile.json` and the profile folder. The iOS and React Native reference apps use the same file format and script.
+Never commit a profile file, a token, a member ID, a location ID, a member's email or a key. Git ignores `*.rmwa-profile.json` and the profile folder. The iOS and React Native reference apps use the same file format and script.
 
 To load an MWA from your local dev server instead of a channel, use the Ionic Portals dev mode with a debug build. The package names the Portal of each MWA it opens `egym-mwa-host-<appId>`, for example `egym-mwa-host-851e0894` for Workouts:
 ```bash
@@ -93,6 +93,22 @@ portals serve android --application app/build/outputs/apk/debug/app-debug.apk \
   --dev-server http://10.0.2.2:<port> --portal-name egym-mwa-host-851e0894
 ```
 Then tap the MWA's button. It opens with the picked profile, as before. Debug builds allow plain http only to `10.0.2.2`, `localhost` and `127.0.0.1` (`app/src/debug/res/xml/debug_network_security_config.xml`), so the dev server can run without https.
+
+#### Production profiles
+Production profiles reach real production services. The start screen marks them with "Production".
+
+1. Get the production signing key once. In egym/mwa-api, run `./scripts/setup-member-id-test-key.sh --production`. It saves the key as `~/.egym/member-id-jwt/egym-member-id-prod.key`. Leave it there.
+2. Find the test members in egym/mwa-api (private), in `deployment/helm-chart/values-prod-co-prod.yaml` under `general.vars.passwordlessJwt.egymKey.members`. Each entry gives one profile: its `issuer` is the client id, its `partnerLocationId` the gym location and its `memberId` the member ID.
+3. Write the profile. Production needs `--channel`: the partner's production channel, `<client id>production`. Use a placeholder email.
+   ```bash
+   scripts/rmwa-profile.sh --environment production --profile prod-<client id> --client-id <client id> \
+     --gym-location <partner location id> --member-id <member id> --email <placeholder email> \
+     --channel <client id>production
+   ```
+   The script prints a warning that the profile reaches production.
+4. Build, run and pick the profile, as for ext-1.
+
+These test accounts link without the emailed code: no code is sent, and any code is accepted. Production accepts the key only after egym/mwa-api#980 is merged and released. Until then, a production profile opens the MWA but its sign-in fails.
 
 ---
 
