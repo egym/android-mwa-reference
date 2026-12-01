@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@capacitor/android": "^8.6.2",
+    "@capacitor/android": "^8.6.3",
     "@egym-private/capacitor-mwa-navigation": "^0.3.0",
     "@egym-private/mwa-sdk": "^0.2.1"
   }
