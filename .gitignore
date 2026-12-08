@@ -6,3 +6,6 @@ local.properties
 /app/*.zip
 /build
 /bma-login.properties
+# RMWA profiles hold a signed member id token (README, section 7). Never commit them.
+*.rmwa-profile.json
+/app/src/debug/assets/rmwa-profiles/
